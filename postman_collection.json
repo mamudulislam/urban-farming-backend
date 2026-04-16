@@ -1,0 +1,1007 @@
+{
+  "info": {
+    "name": "Urban Farming Platform API",
+    "description": "API collection for Interactive Urban Farming Platform",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "refreshToken",
+      "value": ""
+    },
+    {
+      "key": "produceId",
+      "value": ""
+    },
+    {
+      "key": "rentalSpaceId",
+      "value": ""
+    },
+    {
+      "key": "orderId",
+      "value": ""
+    },
+    {
+      "key": "postId",
+      "value": ""
+    },
+    {
+      "key": "plantId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Health & Benchmark",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health",
+            "description": "Check if the API is running"
+          }
+        },
+        {
+          "name": "Get Benchmark Report (Text)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/benchmark",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "description": "Get API performance benchmark report in text format (Admin only)"
+          }
+        },
+        {
+          "name": "Get Benchmark Stats (JSON)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/benchmark?format=json",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "benchmark"],
+              "query": [
+                {"key": "format", "value": "json"}
+              ]
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "description": "Get API performance benchmark statistics in JSON format (Admin only)"
+          }
+        },
+        {
+          "name": "Get Recent Requests",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/benchmark/recent?limit=50",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "benchmark", "recent"],
+              "query": [
+                {"key": "limit", "value": "50"}
+              ]
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "description": "Get recent API request records (Admin only)"
+          }
+        },
+        {
+          "name": "Clear Benchmark Data",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/benchmark",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "description": "Clear all benchmark data (Admin only)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data && jsonData.data.token) {",
+                  "        pm.collectionVariables.set('token', jsonData.data.token);",
+                  "    }",
+                  "    if (jsonData.data && jsonData.data.refreshToken) {",
+                  "        pm.collectionVariables.set('refreshToken', jsonData.data.refreshToken);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/register",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"john{{$randomInt}}@example.com\",\n  \"password\": \"Password123\"\n}"
+            },
+            "description": "Register a new user. Password requires: 8+ chars, uppercase, lowercase, number. Rate limited to 5 attempts per 15 minutes."
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data && jsonData.data.token) {",
+                  "        pm.collectionVariables.set('token', jsonData.data.token);",
+                  "    }",
+                  "    if (jsonData.data && jsonData.data.refreshToken) {",
+                  "        pm.collectionVariables.set('refreshToken', jsonData.data.refreshToken);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@urbanfarming.com\",\n  \"password\": \"Password123\"\n}"
+            },
+            "description": "Login user. Rate limited to 10 attempts per 15 minutes."
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data && jsonData.data.token) {",
+                  "        pm.collectionVariables.set('token', jsonData.data.token);",
+                  "    }",
+                  "    if (jsonData.data && jsonData.data.refreshToken) {",
+                  "        pm.collectionVariables.set('refreshToken', jsonData.data.refreshToken);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/refresh",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            },
+            "description": "Refresh access token using refresh token. Rate limited to 20 attempts per 15 minutes."
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/logout",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            },
+            "description": "Logout user and invalidate refresh token"
+          }
+        },
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/auth/me",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "description": "Get the currently authenticated user"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Produce",
+      "item": [
+        {
+          "name": "Get All Produce (Paginated)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/produce?page=1&limit=10&category=Vegetables",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "produce"],
+              "query": [
+                {"key": "page", "value": "1"},
+                {"key": "limit", "value": "10"},
+                {"key": "category", "value": "Vegetables", "disabled": true}
+              ]
+            },
+            "description": "Get paginated list of approved produce with optional category filter"
+          }
+        },
+        {
+          "name": "Get Produce by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/produce/{{produceId}}",
+            "description": "Get a specific produce item by ID with vendor info"
+          }
+        },
+        {
+          "name": "Add Produce (Vendor)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data && jsonData.data.id) {",
+                  "        pm.collectionVariables.set('produceId', jsonData.data.id);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/produce",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Organic Tomatoes\",\n  \"description\": \"Fresh organic tomatoes from local farm\",\n  \"price\": 5.99,\n  \"category\": \"Vegetables\",\n  \"availableQuantity\": 100,\n  \"imageUrl\": \"https://example.com/tomatoes.jpg\"\n}"
+            },
+            "description": "Add new produce listing (Vendor role required)"
+          }
+        },
+        {
+          "name": "Update Produce (Vendor)",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/produce/{{produceId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 6.99,\n  \"availableQuantity\": 80\n}"
+            },
+            "description": "Update produce listing (Vendor role required, own produce only)"
+          }
+        },
+        {
+          "name": "Delete Produce (Vendor)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/produce/{{produceId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "description": "Delete produce listing (Vendor role required, own produce only)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vendor",
+      "item": [
+        {
+          "name": "Create Vendor Profile",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/vendor/profile",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"farmName\": \"Green Valley Farm\",\n  \"farmLocation\": \"Brooklyn, NY\",\n  \"description\": \"Organic farming since 2020\"\n}"
+            },
+            "description": "Create vendor profile (Vendor role required)"
+          }
+        },
+        {
+          "name": "Get My Vendor Profile",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/vendor/profile",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "description": "Get current vendor's profile (Vendor role required)"
+          }
+        },
+        {
+          "name": "Update Vendor Profile",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/vendor/profile",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Updated description\"\n}"
+            },
+            "description": "Update vendor profile (Vendor role required)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rentals",
+      "item": [
+        {
+          "name": "Get All Rental Spaces (Paginated)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/rentals?page=1&limit=10&location=Brooklyn",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "rentals"],
+              "query": [
+                {"key": "page", "value": "1"},
+                {"key": "limit", "value": "10"},
+                {"key": "location", "value": "Brooklyn", "disabled": true}
+              ]
+            },
+            "description": "Get paginated list of available rental spaces"
+          }
+        },
+        {
+          "name": "Get Rental Space by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/rentals/{{rentalSpaceId}}",
+            "description": "Get a specific rental space by ID"
+          }
+        },
+        {
+          "name": "Create Rental Space (Vendor)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data && jsonData.data.id) {",
+                  "        pm.collectionVariables.set('rentalSpaceId', jsonData.data.id);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/rentals",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"location\": \"Brooklyn, NY\",\n  \"size\": \"10x10\",\n  \"sizeInSqFt\": 100,\n  \"price\": 500,\n  \"description\": \"Perfect for urban farming\",\n  \"amenities\": \"Water access, sunlight exposure\"\n}"
+            },
+            "description": "Create a new rental space listing (Vendor role required)"
+          }
+        },
+        {
+          "name": "Update Rental Space (Vendor)",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/rentals/{{rentalSpaceId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 550,\n  \"availability\": true\n}"
+            },
+            "description": "Update rental space (Vendor role required, own spaces only)"
+          }
+        },
+        {
+          "name": "Delete Rental Space (Vendor)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/rentals/{{rentalSpaceId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "description": "Delete rental space (Vendor role required, own spaces only)"
+          }
+        },
+        {
+          "name": "Book Rental Space",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/rentals/book",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rentalSpaceId\": \"{{rentalSpaceId}}\",\n  \"startDate\": \"2026-05-01T00:00:00Z\",\n  \"endDate\": \"2026-06-01T00:00:00Z\"\n}"
+            },
+            "description": "Book a rental space"
+          }
+        },
+        {
+          "name": "Get My Rentals",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/rentals/my-rentals",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "description": "Get current user's rental bookings"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Place Order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data && jsonData.data.id) {",
+                  "        pm.collectionVariables.set('orderId', jsonData.data.id);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/orders",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"produceId\": \"{{produceId}}\",\n  \"quantity\": 2\n}"
+            },
+            "description": "Place a new order for produce"
+          }
+        },
+        {
+          "name": "Get My Orders",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/orders/my-orders",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "description": "Get current user's orders with produce details"
+          }
+        },
+        {
+          "name": "Get All Orders (Admin)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/orders?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "orders"],
+              "query": [
+                {"key": "page", "value": "1"},
+                {"key": "limit", "value": "10"}
+              ]
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "description": "Get all orders (Admin only, paginated)"
+          }
+        },
+        {
+          "name": "Update Order Status",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/orders/{{orderId}}/status",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"CONFIRMED\"\n}"
+            },
+            "description": "Update order status (Admin or Vendor with matching orders). Valid statuses: PENDING, CONFIRMED, SHIPPED, DELIVERED, CANCELLED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Community",
+      "item": [
+        {
+          "name": "Get Community Posts (Paginated)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/community?page=1&limit=10&category=Tips",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "community"],
+              "query": [
+                {"key": "page", "value": "1"},
+                {"key": "limit", "value": "10"},
+                {"key": "category", "value": "Tips", "disabled": true}
+              ]
+            },
+            "description": "Get paginated community posts, ordered by newest first"
+          }
+        },
+        {
+          "name": "Get Post by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/community/{{postId}}",
+            "description": "Get a specific community post by ID"
+          }
+        },
+        {
+          "name": "Create Post",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data && jsonData.data.id) {",
+                  "        pm.collectionVariables.set('postId', jsonData.data.id);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/community",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"My Gardening Tips\",\n  \"postContent\": \"Here are some tips for urban gardening...\",\n  \"category\": \"Tips\"\n}"
+            },
+            "description": "Create a new community post (authenticated users)"
+          }
+        },
+        {
+          "name": "Update Post",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/community/{{postId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Updated Title\",\n  \"postContent\": \"Updated content...\"\n}"
+            },
+            "description": "Update a community post (own posts only)"
+          }
+        },
+        {
+          "name": "Delete Post",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/community/{{postId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "description": "Delete a community post (own posts only)"
+          }
+        },
+        {
+          "name": "Like Post",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/community/{{postId}}/like",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "description": "Like a community post (rate limited)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Plants",
+      "item": [
+        {
+          "name": "Get My Plants",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/plants",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "description": "Get all plants owned by current user"
+          }
+        },
+        {
+          "name": "Get Plant by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/plants/{{plantId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "description": "Get a specific plant by ID (own plants only)"
+          }
+        },
+        {
+          "name": "Add Plant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data && jsonData.data.id) {",
+                  "        pm.collectionVariables.set('plantId', jsonData.data.id);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/plants",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Tomato\",\n  \"variety\": \"Cherry\",\n  \"plantedDate\": \"2026-04-01T00:00:00Z\",\n  \"notes\": \"Growing well\"\n}"
+            },
+            "description": "Add a new plant to tracking"
+          }
+        },
+        {
+          "name": "Update Plant",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/plants/{{plantId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"GROWING\",\n  \"health\": \"HEALTHY\",\n  \"notes\": \"Updated notes\"\n}"
+            },
+            "description": "Update plant details (own plants only). Valid statuses: GERMINATING, GROWING, MATURE, HARVESTED. Valid health: HEALTHY, NEEDS_ATTENTION, SICK, DEAD"
+          }
+        },
+        {
+          "name": "Delete Plant",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/plants/{{plantId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "description": "Delete a plant (own plants only)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Certifications",
+      "item": [
+        {
+          "name": "Get All Certifications (Admin)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/certifications?page=1&limit=10&status=ACTIVE",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "certifications"],
+              "query": [
+                {"key": "page", "value": "1"},
+                {"key": "limit", "value": "10"},
+                {"key": "status", "value": "ACTIVE", "disabled": true}
+              ]
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "description": "Get paginated list of all certifications (Admin only)"
+          }
+        },
+        {
+          "name": "Submit Certification (Vendor)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/certifications",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"certifyingAgency\": \"USDA Organic\",\n  \"certificationDate\": \"2026-01-15T00:00:00Z\",\n  \"expiryDate\": \"2027-01-15T00:00:00Z\",\n  \"certificateNumber\": \"USDA-2026-{{$randomInt}}\"\n}"
+            },
+            "description": "Submit a new sustainability certification (Vendor role required)"
+          }
+        },
+        {
+          "name": "Verify Certification (Admin)",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/certifications/{{certificationId}}/verify",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "description": "Verify a certification (Admin only). Valid statuses: ACTIVE, REJECTED, PENDING"
+          }
+        },
+        {
+          "name": "Get Pending Vendors (Admin)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/certifications/vendors/pending",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "description": "Get vendors with pending certification status (Admin only)"
+          }
+        },
+        {
+          "name": "Approve/Reject Vendor (Admin)",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/certifications/vendor/{{vendorId}}/approve",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"APPROVED\"\n}"
+            },
+            "description": "Approve or reject vendor certification (Admin only). Valid statuses: APPROVED, PENDING, REJECTED"
+          }
+        }
+      ]
+    }
+  ]
+}
